@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row align-items-center g-5">
+    <!-- Columna Izquierda: Propuesta de Valor -->
+    <div class="col-lg-6">
+        <span class="badge bg-info text-dark mb-2 px-3 py-2 fw-semibold">Cero curva de aprendizaje • IoT + CoDi</span>
+        <h1 class="display-5 fw-bold text-dark mb-3">Suma como siempre, cobra con QR al instante.</h1>
+        <p class="lead text-secondary mb-4">
+            En las tienditas de México, la calculadora es una extensión de la mano. <strong>CalcuCoDi</strong> elimina el miedo a comprobantes falsos y los menús complejos del celular: presiona un solo botón para generar un QR CoDi dinámico y recibe confirmación sonora y luminosa inmediata.
+        </p>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <div class="p-3 bg-white rounded shadow-sm border-start border-4 border-info">
+                    <h6 class="fw-bold mb-1"><i class="bi bi-shield-check text-info me-2"></i>Anti-Comprobantes Falsos</h6>
+                    <small class="text-muted">Confirmación directa vía webhook bancario con LED verde y buzzer.</small>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="p-3 bg-white rounded shadow-sm border-start border-4 border-success">
+                    <h6 class="fw-bold mb-1"><i class="bi bi-cpu text-success me-2"></i>Hardware ESP32 + 3D</h6>
+                    <small class="text-muted">Teclado físico real sin depender de tu teléfono personal en mostrador.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('main.hardware') }}" class="btn btn-dark px-4">
+                <i class="bi bi-motherboard me-2"></i>Ver Esquemático ESP32
+            </a>
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary px-4">
+                Registrar mi Tienda
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Calculadora Virtual Interactiva -->
+    <div class="col-lg-6">
+        <div class="calc-chassis">
+            <div class="d-flex justify-content-between align-items-center mb-2 text-light">
+                <span class="fw-bold small tracking-wide">CALCU-CODI v1.0</span>
+                <div class="d-flex align-items-center gap-2">
+                    <small id="status-text" class="text-info" style="font-size: 0.78rem;">Listo para sumar</small>
+                    <span id="led-status" class="led-indicator" title="LED de confirmación de pago"></span>
+                </div>
+            </div>
+
+            <!-- Pantalla LCD -->
+            <div class="calc-lcd">
+                <div id="calc-history" class="calc-lcd-history"></div>
+                <div id="calc-display" class="calc-lcd-main">0</div>
+            </div>
+
+            <!-- Teclado Físico Simulado -->
+            <div class="calc-grid">
+                <button class="btn-calc btn-clear" onclick="clearAll()">C</button>
+                <button class="btn-calc btn-op" onclick="chooseOperator('÷')">÷</button>
+                <button class="btn-calc btn-op" onclick="chooseOperator('×')">×</button>
+                <button class="btn-calc btn-op" onclick="chooseOperator('-')">-</button>
+
+                <button class="btn-calc btn-num" onclick="appendNumber('7')">7</button>
+                <button class="btn-calc btn-num" onclick="appendNumber('8')">8</button>
+                <button class="btn-calc btn-num" onclick="appendNumber('9')">9</button>
+                <button class="btn-calc btn-op" onclick="chooseOperator('+')">+</button>
+
+                <button class="btn-calc btn-num" onclick="appendNumber('4')">4</button>
+                <button class="btn-calc btn-num" onclick="appendNumber('5')">5</button>
+                <button class="btn-calc btn-num" onclick="appendNumber('6')">6</button>
+                <button class="btn-calc btn-op" onclick="calculate()">=</button>
+
+                <button class="btn-calc btn-num" onclick="appendNumber('1')">1</button>
+                <button class="btn-calc btn-num" onclick="appendNumber('2')">2</button>
+                <button class="btn-calc btn-num" onclick="appendNumber('3')">3</button>
+                <button class="btn-calc btn-num" onclick="appendNumber('.')">.</button>
+
+                <button class="btn-calc btn-num" style="grid-column: span 2;" onclick="appendNumber('0')">0</button>
+                <button class="btn-calc btn-num" style="grid-column: span 2;" onclick="appendNumber('00')">00</button>
+
+                <button class="btn-calc btn-codi" onclick="generateCoDiQR()">
+                    <i class="bi bi-qr-code-scan me-2"></i>COBRAR CON CoDi
+                </button>
+            </div>
+        </div>
+
+        <!-- Panel Dinámico de Pantalla OLED / QR Generado -->
+        <div id="qr-panel" class="card mt-4 shadow-sm border-info d-none mx-auto" style="max-width: 400px;">
+            <div class="card-body text-center">
+                <span class="badge bg-warning text-dark mb-2">Pantalla OLED del Cliente</span>
+                <h5 id="qr-store" class="fw-bold mb-1"></h5>
+                <h3 id="qr-amount" class="text-success fw-bold mb-2"></h3>
+                <img id="qr-image" src="" alt="QR CoDi Dinámico" class="img-fluid border p-2 rounded mb-2" style="max-width: 210px;">
+                <p id="qr-folio" class="small text-muted mb-3"></p>
+                <button id="btn-simulate-pay" class="btn btn-success w-100 fw-bold" onclick="simulateCustomerPayment()">
+                    <i class="bi bi-phone-vibrate me-2"></i>Simular Pago del Cliente (Webhook)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/calculator.js') }}"></script>
+{% endblock %}

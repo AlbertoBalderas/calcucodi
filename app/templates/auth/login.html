@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="fw-bold text-center mb-4">Iniciar Sesión</h3>
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control") }}
+                        {% for error in form.email.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control") }}
+                        {% for error in form.password.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3 form-check">
+                        {{ form.remember(class="form-check-input") }}
+                        {{ form.remember.label(class="form-check-label") }}
+                    </div>
+                    {{ form.submit(class="btn btn-info w-100 fw-semibold mb-3") }}
+                </form>
+                <div class="text-center small">
+                    <a href="{{ url_for('auth.reset_request') }}">¿Olvidaste tu contraseña?</a>
+                    <hr>
+                    ¿Aún no tienes cuenta? <a href="{{ url_for('auth.register') }}">Registra tu tiendita</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
