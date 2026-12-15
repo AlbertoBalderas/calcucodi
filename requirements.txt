@@ -12,3 +12,5 @@ qrcode[pil]==7.4.2
 gunicorn==22.0.0
 
 gunicorn==22.0.0
+
+gunicorn==22.0.0
