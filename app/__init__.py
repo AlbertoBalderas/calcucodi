@@ -11,6 +11,7 @@ login_manager.login_message = 'Inicia sesión para acceder al historial y herram
 login_manager.login_message_category = 'warning'
 mail = Mail()
 
+
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
@@ -26,5 +27,8 @@ def create_app(config_class=Config):
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(calc_bp, url_prefix='/calculadora')
+
+    with app.app_context():
+        db.create_all()
 
     return app
